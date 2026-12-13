@@ -7,6 +7,18 @@ window.MathJax = {
   asciimath: {
     delimiters: [["`", "`"]]
   },
+  options: {
+    renderActions: {
+      // After find (10), before compile (20). Only change MathJax's display copy.
+      normalizeHbar: [15, (doc) => {
+        for (const item of doc.math) {
+          if (item.inputJax.name === "AsciiMath") {
+            item.math = item.math.replace(/\bhbar\b/g, "ℏ");
+          }
+        }
+      }, ""]
+    }
+  },
   output: {
     displayOverflow: "linebreak"
   },

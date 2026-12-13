@@ -1,12 +1,7 @@
-// Initialize EmailJS
-(function() {
-    emailjs.init('M5nbs1JH2QHdHW2lC');
-})();
-
 // New Entry Form - Dynamic Sections Manager
 class NewEntryForm {
     constructor() {
-        this.formData = {};
+        this.stepMetadata = new WeakMap();
         this.globalAssumptions = null;
         this.counters = {
             equations: 0,
@@ -104,7 +99,9 @@ class NewEntryForm {
             document.querySelector('.reassuring-message p').textContent = 'You only need to modify the fields you want to change. Leave everything else as-is, and focus on your specific improvements.';
 
             // Show change summary section for editing
-            document.getElementById('change-summary-section').style.display = 'block';
+            document.getElementById('change-summary-section').hidden = false;
+            document.getElementById('change-summary').required = true;
+            document.getElementById('change-reason').required = true;
 
             // Populate all form fields
             this.populateForm(entry);
@@ -139,7 +136,7 @@ class NewEntryForm {
         if (entry.result_equations && entry.result_equations.length > 0) {
             // Add all equations from the entry
             entry.result_equations.forEach((eq) => {
-                this.addEquation(eq.id || '', eq.equation || '');
+                this.addEquation(eq.id, eq.equation, eq.equation_title);
             });
         } else {
             this.addEquation(); // Add one empty equation if none exist
@@ -202,18 +199,20 @@ class NewEntryForm {
         // Populate derivation steps
         if (entry.derivation && entry.derivation.length > 0) {
             entry.derivation.forEach((step, index) => {
-                this.addDerivationStep(step.step || index + 1, step.equation || '', step.description || '');
+                const item = this.addDerivationStep(step.step || index + 1, step.equation, step.description);
+                // Keep metadata with its row even if an earlier step is removed.
+                this.stepMetadata.set(item, {
+                    assumptions: step.assumptions,
+                    equation_proven: step.equation_proven
+                });
             });
         }
 
 
 
         // Populate dependencies
-        if (entry.dependencies && entry.dependencies.length > 0) {
-            entry.dependencies.forEach((dependency, index) => {
-                this.addDependency(dependency);
-            });
-        }
+        const dependencies = entry.depends_on ?? entry.dependencies ?? [];
+        dependencies.forEach(dependency => this.addDependency(dependency));
 
         // Populate generalized by
         if (entry.generalized_by && entry.generalized_by.length > 0) {
@@ -309,7 +308,7 @@ class NewEntryForm {
     }
 
     // Dynamic item creation methods (copied from edit-entry-structured.js)
-    addEquation(id = '', equation = '') {
+    addEquation(id = '', equation = '', title = '') {
         const container = document.getElementById('equations_container');
         const index = ++this.counters.equations;
         
@@ -325,6 +324,10 @@ class NewEntryForm {
                 <input type="text" class="eq-id" value="${id}" placeholder="e.g., eq1">
             </div>
             <div class="form-group">
+                <label>Equation Title</label>
+                <input type="text" class="eq-title" placeholder="e.g., Time-Dependent Schrödinger Equation">
+            </div>
+            <div class="form-group">
                 <label>Equation (AsciiMath)</label>
                 <textarea class="eq-equation" rows="2" placeholder="Enter equation in AsciiMath format...">${equation}</textarea>
                 <div class="math-preview"></div>
@@ -332,6 +335,7 @@ class NewEntryForm {
         `;
         
         container.appendChild(div);
+        div.querySelector('.eq-title').value = title;
         this.setupMathPreview(div.querySelector('.eq-equation'), div.querySelector('.math-preview'));
     }
 
@@ -456,6 +460,7 @@ class NewEntryForm {
         
         container.appendChild(div);
         this.setupMathPreview(div.querySelector('.step-equation'), div.querySelector('.math-preview'));
+        return div;
     }
 
 
@@ -545,31 +550,22 @@ class NewEntryForm {
     }
 
     setupMathPreview(textarea, preview) {
-        textarea.addEventListener('input', () => {
-            if (textarea.value.trim()) {
-                preview.innerHTML = `\`${textarea.value}\``;
-                this.safeTypesetMathJax([preview]);
-            } else {
-                preview.innerHTML = '';
-            }
-        });
-        
-        // Trigger initial preview
-        if (textarea.value.trim()) {
-            preview.innerHTML = `\`${textarea.value}\``;
-            this.safeTypesetMathJax([preview]);
-        }
+        const update = () => {
+            window.MathJax?.typesetClear?.([preview]);
+            preview.textContent = textarea.value.trim() ? `\`${textarea.value}\`` : '';
+            if (preview.textContent) this.safeTypesetMathJax([preview]);
+        };
+        textarea.addEventListener('input', update);
+        update();
     }
 
     // Helper function to safely call MathJax
-    safeTypesetMathJax(elements) {
-        if (typeof MathJax !== 'undefined' && MathJax.typesetPromise) {
-            return MathJax.typesetPromise(elements).catch(error => {
-                console.warn('MathJax typesetting failed:', error);
-            });
-        } else {
-            console.warn('MathJax not available for typesetting');
-            return Promise.resolve();
+    async safeTypesetMathJax(elements) {
+        try {
+            await window.MathJax?.startup?.promise;
+            await window.MathJax?.typesetPromise?.(elements);
+        } catch (error) {
+            console.warn('MathJax typesetting failed:', error);
         }
     }
 
@@ -588,6 +584,12 @@ class NewEntryForm {
     }
 
     async createEmailSubmission() {
+        const button = document.getElementById('submit-entry');
+        const failure = document.getElementById('submission-error');
+        const success = document.getElementById('submission-success');
+        failure.hidden = success.hidden = true;
+        if (!button.form.reportValidity()) return;
+
         try {
             const entry = this.collectFormData();
             
@@ -640,42 +642,22 @@ class NewEntryForm {
             };
             
             // Send email to dataset team
+            button.disabled = true;
+            emailjs.init('M5nbs1JH2QHdHW2lC');
             await emailjs.send('service_7owzwzd', 'template_p9e8vlg', {
                 ...teamParams,
                 to_email: 'theoriadataset@gmail.com'
             });
             
-            // Note: Contributor confirmation emails disabled - only one template configured
-            
-            // Show success message
-            this.showSuccessMessage(contributorEmail);
-            
+            success.hidden = false;
+            success.scrollIntoView({ block: 'nearest' });
         } catch (error) {
             console.error('EmailJS error:', error);
-            alert('❌ Submission failed: ' + error.text);
+            failure.hidden = false;
+            failure.scrollIntoView({ block: 'nearest' });
+        } finally {
+            button.disabled = false;
         }
-    }
-
-    showSuccessMessage(contributorEmail) {
-        // Check if we're editing an existing entry
-        const urlParams = new URLSearchParams(window.location.search);
-        const entryId = urlParams.get('entry');
-        const isEditing = !!entryId;
-        
-        const successDiv = document.createElement('div');
-        successDiv.className = 'success-message';
-        successDiv.innerHTML = `
-            <h4>✅ ${isEditing ? 'Changes' : 'Entry'} Submitted Successfully!</h4>
-            <p>Your ${isEditing ? 'modifications' : 'physics entry'} ${isEditing ? 'have' : 'has'} been sent to the TheorIA dataset team for review.</p>
-            <p>You should receive feedback within a few days. Thank you for ${isEditing ? 'improving' : 'contributing to'} ${isEditing ? 'the dataset' : 'science'}!</p>
-        `;
-        
-        // Insert after the submit button
-        const submitButton = document.querySelector('.btn[onclick="createEmailSubmission()"]');
-        submitButton.parentNode.insertBefore(successDiv, submitButton.nextSibling);
-        
-        // Scroll to success message
-        successDiv.scrollIntoView({ behavior: 'smooth' });
     }
 
     formatEmailBody(entry) {
@@ -714,6 +696,7 @@ Submitted via TheorIA new entry form`;
     generatePreview() {
         const entry = this.collectFormData();
         const preview = document.getElementById('full-preview');
+        window.MathJax?.typesetClear?.([preview]);
         
         preview.innerHTML = `
             <div class="preview-content">
@@ -810,7 +793,7 @@ Submitted via TheorIA new entry form`;
             programmatic_verification: this.collectProgrammaticVerification(),
             domain: document.getElementById('domain').value || '',
             theory_status: document.getElementById('theory_status').value || '',
-            dependencies: this.collectDependencies(),
+            depends_on: this.collectDependencies(),
             generalized_by: this.collectGeneralizedBy(),
             historical_context: this.collectHistoricalContext(),
             references: this.collectReferences(),
@@ -825,7 +808,8 @@ Submitted via TheorIA new entry form`;
             const id = item.querySelector('.eq-id').value;
             const equation = item.querySelector('.eq-equation').value;
             if (id && equation) {
-                equations.push({ id, equation });
+                const equation_title = item.querySelector('.eq-title').value;
+                equations.push({ id, equation_title, equation });
             }
         });
         return equations.length > 0 ? equations : undefined;
@@ -861,7 +845,7 @@ Submitted via TheorIA new entry form`;
             const equation = item.querySelector('.step-equation').value;
             const description = item.querySelector('.step-description').value;
             if (step && equation && description) {
-                derivation.push({ step, description, equation });
+                derivation.push({ step, description, equation, ...this.stepMetadata.get(item) });
             }
         });
         return derivation.length > 0 ? derivation.sort((a, b) => a.step - b.step) : undefined;
@@ -878,7 +862,7 @@ Submitted via TheorIA new entry form`;
             return {
                 language: language || undefined,
                 library: library || undefined,
-                code: code ? code.split('\n').filter(line => line.trim()) : undefined
+                code: code ? code.split('\n') : undefined
             };
         }
         return undefined;
@@ -893,7 +877,7 @@ Submitted via TheorIA new entry form`;
                 entries.push(entry);
             }
         });
-        return entries.length > 0 ? entries : undefined;
+        return entries;
     }
     
     collectGeneralizedBy() {
@@ -1071,8 +1055,5 @@ function copyToClipboard() {
 
 // Initialize when page loads
 document.addEventListener('DOMContentLoaded', () => {
-    // Wait a moment for MathJax to load
-    setTimeout(() => {
-        window.newEntryForm = new NewEntryForm();
-    }, 500);
+    window.newEntryForm = new NewEntryForm();
 });
