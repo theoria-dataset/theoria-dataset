@@ -88,7 +88,7 @@
     },
     {
       "step": 3,
-      "description": "To maintain Lorentz covariance and first-order time derivative, seek a linear equation with matrix coefficients `A^(mu)` and scalar `B` to be determined.",
+      "description": "Seek a first-order covariant equation with constant matrices `A^(mu)` and a constant scalar `B` multiplying the identity.",
       "equation": "(i*hbar*A^(mu)*partial_(mu) - B)*psi = 0"
     },
     {
@@ -96,13 +96,13 @@
       "assumptions": [
         "relativistic_energy_momentum"
       ],
-      "description": "For consistency with special relativity, squaring our first-order equation should yield an operator corresponding to `E^2 = (p*c)^2 + (m*c^2)^2`. Apply the operator twice.",
-      "equation": "(i*hbar*A^(mu)*partial_(mu) - B)*(i*hbar*A^(nu)*partial_(nu) - B)*psi = 0"
+      "description": "To match the relativistic dispersion relation, apply the first-order operator with the opposite sign of `B` to the equation in step 3. This produces a second-order equation for each component of the spinor.",
+      "equation": "(i*hbar*A^(mu)*partial_(mu) + B)*(i*hbar*A^(nu)*partial_(nu) - B)*psi = 0"
     },
     {
       "step": 5,
-      "description": "Expand the product. Since partial derivatives commute (`partial_(mu)*partial_(nu) = partial_(nu)*partial_(mu)`), only anticommutators `{A, B} = A*B + B*A` of the matrices appear.",
-      "equation": "-(hbar^2/2)*{A^(mu), A^(nu)}*partial_(mu)*partial_(nu) - i*hbar*{A^(mu), B}*partial_(mu) + B^2 = 0"
+      "description": "The terms linear in `B` cancel because `B` is constant and commutes with the matrices. The derivatives commute, so only the symmetric part of `A^(mu)*A^(nu)` contributes.",
+      "equation": "[-(hbar^2/2)*{A^(mu), A^(nu)}*partial_(mu)*partial_(nu) - B^2*I]*psi = 0"
     },
     {
       "step": 6,
@@ -110,16 +110,16 @@
         "flat_spacetime",
         "klein_gordon_equation"
       ],
-      "description": "The Klein-Gordon operator for a particle of mass `m` in flat spacetime is `(hbar^2*square + (m*c)^2)` where `square = eta^(mu nu)*partial_(mu)*partial_(nu)` is the d'Alembertian with Minkowski metric.",
-      "equation": "-hbar^2*eta^(mu nu)*partial_(mu)*partial_(nu) + (m*c)^2 = 0"
+      "description": "With metric signature `(+,-,-,-)` and `square = eta^(mu nu)*partial_(mu)*partial_(nu)`, the Klein-Gordon equation has the following form. Compare step 5 with the negative of its operator.",
+      "equation": "[hbar^2*eta^(mu nu)*partial_(mu)*partial_(nu) + (m*c)^2]*psi = 0"
     },
     {
       "step": 7,
       "assumptions": [
         "flat_spacetime"
       ],
-      "description": "Comparing the expanded form (step 5) with the Klein-Gordon operator (step 6), match coefficients. This requires: (1) `{A^(mu), A^(nu)} = 2*eta^(mu nu)*I` (Clifford algebra), (2) `{A^(mu), B} = 0`, and (3) `B^2 = (m*c)^2*I`.",
-      "equation": "{A^(mu), A^(nu)} = 2*eta^(mu nu)*I,   {A^(mu), B} = 0,   B^2 = (m*c)^2*I"
+      "description": "Match the differential and mass terms in steps 5 and 6. This fixes the Clifford anticommutation relations and the magnitude of the scalar `B`. No anticommutation condition involving `B` is needed.",
+      "equation": "{A^(mu), A^(nu)} = 2*eta^(mu nu)*I,   B^2 = (m*c)^2"
     },
     {
       "step": 8,
@@ -226,6 +226,10 @@
     {
       "full_name": "Manuel Sánchez Hernández",
       "identifier": "ORCID 0009-0006-4904-3695"
+    },
+    {
+      "full_name": "Boleslav Plhák",
+      "identifier": "ORCID 0009-0003-7469-5212"
     }
   ],
   "review_status": "reviewed"
