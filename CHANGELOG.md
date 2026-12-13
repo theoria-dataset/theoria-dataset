@@ -5,6 +5,17 @@ All notable changes to the Theoretical Physics Inference Dataset will be documen
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.5] - Schrödinger equation, contribution form and CI - 2026-12-13
+
+### Changed
+
+- Revised the time-dependent Schrödinger equation derivation to distinguish the free-particle check, canonical quantization and the dynamical postulate. Updated the symbolic checks and the 1926 reference (#159).
+
+### Fixed
+
+- Corrected version validation and ℏ rendering in the contribution form. Added a JSON download if email delivery fails.
+- Pinned workflows that require Python 3.11.12 to Ubuntu 24.04.
+
 ## [0.8.4] - Agentic enhancements, new entries, and MathJax upgrade - 2026-03-07
 
 ### Changed
