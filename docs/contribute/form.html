@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="../styles.css">
     <link rel="stylesheet" href="form.css">
     <style>
-    .form-section {
+    .form-section:not([hidden]) {
         display: block !important;
         margin-bottom: 2rem;
     }
@@ -322,14 +322,14 @@
                 
                 <div class="form-group">
                     <label for="prog_language">Language</label>
-                    <input type="text" id="prog_language" pattern="^[A-Za-z]+\\s\\d+\\.\\d+\\.\\d+$">
+                    <input type="text" id="prog_language" pattern="^[A-Za-z]+\s\d+\.\d+\.\d+$">
                     <div class="help-text">e.g. 'python 3.11.12'</div>
                 </div>
 
                 <div class="form-group">
                     <label for="prog_library">Library</label>
-                    <input type="text" id="prog_library" pattern="^[A-Za-z0-9_]+\\s\\d+\\.\\d+\\.\\d+$">
-                    <div class="help-text">e.g. 'sympy 1.13.0'</div>
+                    <input type="text" id="prog_library" pattern="^(none|[A-Za-z0-9_]+\s\d+\.\d+\.\d+)$">
+                    <div class="help-text">e.g. 'sympy 1.13.1' or 'none' for the standard library only</div>
                 </div>
 
                 <div class="form-group">
@@ -449,7 +449,7 @@
             </div>
 
             <!-- Change Summary Section (only visible when editing) -->
-            <div class="form-section" id="change-summary-section" style="display: none;">
+            <div class="form-section" id="change-summary-section" hidden>
                 <h3>📝 Change Summary</h3>
                 <div class="guidelines">
                     <strong>Required for modifications:</strong> Please describe what you changed and why. This helps reviewers understand your improvements.
@@ -457,13 +457,13 @@
                 
                 <div class="form-group">
                     <label for="change-summary">What did you change? *</label>
-                    <textarea id="change-summary" rows="3" placeholder="e.g., Fixed typo in equation 2, Added missing derivation step, Corrected reference format..." required></textarea>
+                    <textarea id="change-summary" rows="3" placeholder="e.g., Fixed typo in equation 2, Added missing derivation step, Corrected reference format..."></textarea>
                     <div class="help-text">Brief summary of your modifications</div>
                 </div>
                 
                 <div class="form-group">
                     <label for="change-reason">Why was this change needed? *</label>
-                    <textarea id="change-reason" rows="3" placeholder="e.g., Original equation had incorrect sign, Derivation was missing crucial step, Reference was incomplete..." required></textarea>
+                    <textarea id="change-reason" rows="3" placeholder="e.g., Original equation had incorrect sign, Derivation was missing crucial step, Reference was incomplete..."></textarea>
                     <div class="help-text">Explain the reasoning behind your changes</div>
                 </div>
             </div>
@@ -483,7 +483,7 @@
                 <div class="form-group">
                     <label for="contributor-email">Your Email (optional)</label>
                     <input type="email" id="contributor-email" placeholder="your.email@example.com">
-                    <div class="help-text">If provided, you'll receive a confirmation email with next steps</div>
+                    <div class="help-text">The team can use this address to follow up on your submission.</div>
                 </div>
 
                 <div class="form-group">
@@ -502,8 +502,19 @@
                 
                 <div class="form-group">
                     <h4>Submit Your Entry</h4>
-                    <button type="button" class="btn btn-primary" onclick="createEmailSubmission()" style="background: #4a90e2; font-size: 1.1em; padding: 12px 24px;">📧 Submit Entry</button>
+                    <button type="button" id="submit-entry" class="btn btn-primary" onclick="createEmailSubmission()" style="background: #4a90e2; font-size: 1.1em; padding: 12px 24px;">📧 Submit Entry</button>
                     <div class="help-text" style="margin-top: 0.5rem;">This will automatically send your entry to the TheorIA team for review</div>
+                    <div id="submission-error" class="error-message" role="alert" hidden>
+                        <h4>We couldn't confirm delivery.</h4>
+                        <p>Your work is still in this form. Download it before leaving this page.</p>
+                        <button type="button" class="btn btn-secondary" onclick="exportToJSON()">Download JSON</button>
+                        <p>Attach the file to an email to <a href="mailto:theoriadataset@gmail.com">theoriadataset@gmail.com</a>
+                        or <a href="https://github.com/theoria-dataset/theoria-dataset/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">submit a pull request</a>.
+                        For edits, include what you changed and why in your message.</p>
+                    </div>
+                    <div id="submission-success" class="success-message" role="status" hidden>
+                        Your contribution was sent to the TheorIA team for review. Thank you!
+                    </div>
                 </div>
 
                 <div class="form-group" style="margin-top: 2rem;">
