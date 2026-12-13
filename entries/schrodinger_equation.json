@@ -8,7 +8,7 @@
       "equation": "i*hbar*(partial psi(bbr,t))/(partial t) = (-(hbar^2)/(2*m)*nabla^2 + V(bbr,t))*psi(bbr,t)"
     }
   ],
-  "explanation": "The time-dependent Schrödinger equation is the dynamical law for a nonrelativistic, spinless particle in a real scalar potential. The Hamiltonian generates the time evolution of the wavefunction; when it is self-adjoint on a suitable domain, the evolution is unitary and preserves the norm of the state. By the Born rule, `|psi(bbr,t)|^2` is the position probability density of a normalized state. For a time-independent Hamiltonian, stationary states solve an energy-eigenvalue problem whose spectrum may be discrete, continuous, or mixed.",
+  "explanation": "The time-dependent Schrödinger equation is the dynamical law for a nonrelativistic, spinless particle in a real scalar potential. A self-adjoint Hamiltonian generates unitary evolution that preserves the norm of the state, provided the required domain and time-regularity conditions hold. By the Born rule, `|psi(bbr,t)|^2` is the position probability density of a normalized state. For a time-independent Hamiltonian, stationary states solve an energy-eigenvalue problem whose spectrum may be discrete, continuous, or mixed.",
   "definitions": [
     {
       "symbol": "psi(bbr,t)",
@@ -88,7 +88,7 @@
       "assumptions": [
         "quantum_superposition_linear_dynamics"
       ],
-      "description": "Differentiate the plane wave. The time derivative gives the factor `hbar*omega` and the operator `-(hbar^2)/(2*m)*nabla^2` gives `(hbar^2*(bbk cdot bbk))/(2*m)`; by the dispersion relation these coincide, so plane waves solve the free equation, and by linearity so do their superpositions. This only checks consistency for `V = 0` and motivates the identification of momentum with `-i*hbar*nabla`; it does not by itself determine the equation with a potential.",
+      "description": "The time derivative of the plane wave gives a factor of `-i*omega`. Multiplying by `i*hbar` gives `hbar*omega`, which matches the kinetic energy by the dispersion relation. Thus the plane wave solves the free equation, and by linearity so do superpositions of such waves. This only checks consistency for `V = 0` and motivates the identification of momentum with `-i*hbar*nabla`; it does not by itself determine the equation with a potential.",
       "equation": "i*hbar*(partial psi)/(partial t) = hbar*omega*psi = -(hbar^2)/(2*m)*nabla^2 psi"
     },
     {
@@ -219,7 +219,7 @@
     "development_period": "1925-1926",
     "key_insights": [
       "Quantum states of particles can be represented by complex wavefunctions whose phases and amplitudes encode interference phenomena.",
-      "For a Hamiltonian that is self-adjoint on an appropriate domain, Schrödinger evolution is unitary and preserves the norm of the state; for a time-dependent Hamiltonian, norm preservation does not imply energy conservation.",
+      "Under the stated domain and regularity conditions, a self-adjoint Hamiltonian generates unitary evolution and preserves the norm of the state. For a time-dependent Hamiltonian, norm preservation does not imply energy conservation.",
       "For a time-independent Hamiltonian, stationary states are energy eigenstates; depending on the system, the spectrum may be discrete, continuous, or mixed.",
       "The equation describes nonrelativistic quantum dynamics; Schrödinger-type dynamics emerges in suitable nonrelativistic limits of relativistic descriptions, but the single-particle equation is not equivalent to relativistic quantum field theory."
     ]
@@ -227,7 +227,7 @@
   "references": [
     {
       "id": "R1",
-      "citation": "Schrödinger, E. (1926). Quantisierung als Eigenwertproblem. Annalen der Physik, 385(13), 437–490. https://doi.org/10.1002/andp.19263851302"
+      "citation": "Schrödinger, E. (1926). Quantisierung als Eigenwertproblem. Annalen der Physik, 386(18), 109–139. https://doi.org/10.1002/andp.19263861802"
     },
     {
       "id": "R2",
